@@ -4,7 +4,7 @@
 
 ## 2026
 
-Gonzalezrubio-Altamar C, Donado-Mercado A, Gonzalez-Torres H, **Florez-Garcia V**, Perez-Villanueva M, Franco-Sanchez E. Protective and Mortality Factors in Tuberculosis/HIV Coinfection in the Department of Atlántico, Colombia. Revista Cubana de Medicina General Integral. 2026;42:1–20.
+Gonzalezrubio-Altamar C, Donado-Mercado A, Gonzalez-Torres H, **Florez-Garcia V**, Perez-Villanueva M, Franco-Sanchez E. Protective and Mortality Factors in Tuberculosis/HIV Coinfection in the Department of Atlántico, Colombia. Revista Cubana de Medicina General Integral. 2026;42:1–20. [Leer artículo](https://revmgi.sld.cu/index.php/mgi/article/view/3891)
 
 Pinto C, Barrios M, Pinto L, Sanjuanelo E, Espitia J, Anillo L, **Florez-Garcia V**, Reyes JA. Ischemic Stroke Guidelines in Latin America: A Systematic AGREE II Appraisal. Journal of Stroke and Cerebrovascular Diseases. 2026;35:108791. [Leer artículo](https://doi.org/10.1016/j.jstrokecerebrovasdis.2026.108791)
 
