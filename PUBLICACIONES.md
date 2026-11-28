@@ -4,6 +4,10 @@
 
 ## 2026
 
+Gonzalezrubio-Altamar C, Donado-Mercado A, Gonzalez-Torres H, **Florez-Garcia V**, Perez-Villanueva M, Franco-Sanchez E. Protective and Mortality Factors in Tuberculosis/HIV Coinfection in the Department of Atlántico, Colombia. Revista Cubana de Medicina General Integral. 2026;42:1–20.
+
+Pinto C, Barrios M, Pinto L, Sanjuanelo E, Espitia J, Anillo L, **Florez-Garcia V**, Reyes JA. Ischemic Stroke Guidelines in Latin America: A Systematic AGREE II Appraisal. Journal of Stroke and Cerebrovascular Diseases. 2026;35:108791. [Leer artículo](https://doi.org/10.1016/j.jstrokecerebrovasdis.2026.108791)
+
 **Florez-Garcia V**, Torres-Bejarano F, Torres-Saballeth JA. Trace-element bioaccumulation in Mytilus sp. from the Mallorquín swamp, Colombia: Association with water physicochemical conditions. Journal of Trace Elements in Medicine and Biology. 2026 Dec;98:127958. doi:10.1016/j.jtemb.2026.127958. [Leer articulo](https://www.sciencedirect.com/science/article/pii/S0946672X26001446)
 
 **Florez-Garcia V**, Guevara-Romero E, Rod JE, Santacruz-Salas E, Noronha N, Talayero-Schettino M, et al. Prenatal lead and intelligence quotient measured in children and adolescents: A systematic review and meta-analysis. Ecotoxicol Environ Saf 2026; 323:120710. https://doi.org/10.1016/J.ECOENV.2026.120710. [Leer artículo](https://www.sciencedirect.com/science/article/pii/S0147651326010407)
