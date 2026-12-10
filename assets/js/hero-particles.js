@@ -8,12 +8,25 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let paused = reduced.matches, visible = true, frame = 0, last = 0, time = 0;
   let width = 0, height = 0;
+  const portrait = canvas.parentElement;
+  const pointer = {active:false,x:0,y:0,tiltX:0,tiltY:0};
+  let ease = .1;
+  portrait.addEventListener('pointermove', event => {
+    if(event.pointerType !== 'mouse' || paused || reduced.matches) return;
+    const rect=canvas.getBoundingClientRect();
+    pointer.x=event.clientX-rect.left; pointer.y=event.clientY-rect.top;
+    pointer.active=pointer.x>=0 && pointer.x<=rect.width && pointer.y>=0 && pointer.y<=rect.height;
+  });
+  const releasePointer=()=>{pointer.active=false;};
+  portrait.addEventListener('pointerleave',releasePointer);
+  portrait.addEventListener('pointercancel',releasePointer);
+  window.addEventListener('blur',releasePointer);
   let seed = 59;
   const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   const points = [];
   // Elliptical cross sections blend shoulders, waist and hips into a continuous torso.
   const levels = [[-.64,.13,.11],[-.54,.15,.12],[-.46,.29,.13],[-.32,.30,.16],[-.12,.24,.14],[.12,.20,.12],[.32,.24,.15],[.43,.23,.14]];
-  function add(x,y,z) { points.push({x,y,z,phase:random()*Math.PI*2,spread:random(),size:.55+random()*.9}); }
+  function add(x,y,z) { points.push({x,y,z,phase:random()*Math.PI*2,spread:random(),size:.55+random()*.9,offsetX:0,offsetY:0}); }
   for(let i=0;i<1400;i++) {
     const y=-.64+random()*1.07;
     let j=0; while(j<levels.length-2 && y>levels[j+1][0]) j++;
@@ -33,15 +46,27 @@
   function draw() {
     ctx.clearRect(0,0,width,height);
     const dark=document.documentElement.dataset.theme==='dark';
-    const scale=Math.min(width*.84,height*.43),angle=Math.sin(time*.23)*.46;
+    const scale=Math.min(width*.84,height*.43),angle=Math.sin(time*.23)*.46+pointer.tiltX;
+    const interactive=pointer.active && !paused && !reduced.matches;
+    const radius=Math.min(width,height)*.23;
     const disperse=Math.pow(Math.max(0,Math.sin(time*.32-.9)),4)*.65;
     const projected=points.map(p=>{
       const x=p.x+Math.cos(p.phase+time*.16)*disperse*(.3+p.spread);
       const y=p.y+Math.sin(p.phase)*disperse*.65;
       const z=p.z+Math.sin(p.phase+time*.2)*disperse*.6;
       const rx=x*Math.cos(angle)+z*Math.sin(angle),rz=-x*Math.sin(angle)+z*Math.cos(angle);
-      const depth=2.8/(2.8-rz);
-      return {x:width/2+rx*scale*depth,y:height*.45+y*scale*depth,z:rz,r:p.size*depth};
+      const ry=y*Math.cos(pointer.tiltY)-rz*Math.sin(pointer.tiltY);
+      const zz=y*Math.sin(pointer.tiltY)+rz*Math.cos(pointer.tiltY);
+      const depth=2.8/(2.8-zz);
+      const px=width/2+rx*scale*depth,py=height*.45+ry*scale*depth;
+      const dx=px-pointer.x,dy=py-pointer.y,distance=Math.hypot(dx,dy);
+      const force=interactive ? Math.pow(Math.max(0,1-distance/radius),2)*radius*.65 : 0;
+      const direction=distance>.01 ? Math.atan2(dy,dx) : p.phase;
+      if(!paused) {
+        p.offsetX+=(Math.cos(direction)*force-p.offsetX)*ease;
+        p.offsetY+=(Math.sin(direction)*force-p.offsetY)*ease;
+      }
+      return {x:px+p.offsetX,y:py+p.offsetY,z:zz,r:p.size*depth};
     }).sort((a,b)=>a.z-b.z);
     for(const p of projected) {
       ctx.fillStyle=dark?`rgba(159,192,255,${.25+(p.z+.7)*.42})`:`rgba(36,86,164,${.16+(p.z+.7)*.46})`;
@@ -50,8 +75,13 @@
     // Sparse ambient points suggest a surrounding field without labeling scientific effects.
     for(let i=0;i<45;i++) {const a=i*2.399+time*.025,r=scale*(.64+(i%7)*.06);ctx.fillStyle=dark?'#9ab9ff55':'#2456c444';ctx.beginPath();ctx.arc(width/2+Math.cos(a)*r,height*.5+Math.sin(a)*r,1.2,0,Math.PI*2);ctx.fill();}
   }
-  function tick(now) {frame=0;if(paused||!visible||document.hidden)return; if(last)time+=Math.min((now-last)/1000,.05);last=now;draw();frame=requestAnimationFrame(tick);}
-  function sync() {cancelAnimationFrame(frame);frame=0;last=0;button.setAttribute('aria-pressed',String(paused));button.querySelector('[data-lang="en"]').textContent=paused?'Play animation':'Pause animation';button.querySelector('[data-lang="es"]').textContent=paused?'Reproducir animación':'Pausar animación';draw();if(!paused&&visible&&!document.hidden)frame=requestAnimationFrame(tick);}
+  function tick(now) {frame=0;if(paused||!visible||document.hidden)return; const dt=last?Math.min((now-last)/1000,.05):1/60;time+=dt;last=now;
+    ease=1-Math.exp(-dt*9);
+    const active=pointer.active&&!reduced.matches;
+    pointer.tiltX+=((active?(pointer.x/width-.5)*.5:0)-pointer.tiltX)*ease;
+    pointer.tiltY+=((active?(pointer.y/height-.5)*.2:0)-pointer.tiltY)*ease;
+    draw();frame=requestAnimationFrame(tick);}
+  function sync() {if(paused||!visible||document.hidden)pointer.active=false;cancelAnimationFrame(frame);frame=0;last=0;button.setAttribute('aria-pressed',String(paused));button.querySelector('[data-lang="en"]').textContent=paused?'Play animation':'Pause animation';button.querySelector('[data-lang="es"]').textContent=paused?'Reproducir animación':'Pausar animación';draw();if(!paused&&visible&&!document.hidden)frame=requestAnimationFrame(tick);}
   new ResizeObserver(()=>{const rect=canvas.getBoundingClientRect();width=rect.width;height=rect.height;const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw();}).observe(canvas);
   new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();}).observe(canvas);
   new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
